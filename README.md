@@ -183,7 +183,7 @@ Der kostenlose Tarif hat 100 Credits am Tag, ein Set kostet einen Credit je Kart
 
 ```bash
 npm run typecheck      # Server, App und Vertrag
-npm test               # 52 Servertests gegen PostgreSQL, darunter Scanner mit simulierten Fotos
+npm test               # 71 Servertests gegen PostgreSQL, darunter Scanner mit simulierten Fotos
 ```
 
 Lasttest mit **50.000 Karten, 10.000 Nutzern und 3 Mio. Sammlungseinträgen** auf einer Maschine mit 2 Kernen, ohne Fehler:
@@ -195,9 +195,11 @@ Lasttest mit **50.000 Karten, 10.000 Nutzern und 3 Mio. Sammlungseinträgen** au
 | Kartendetail mit Verlauf | 1.885 | 25 ms |
 | Karte eintragen | 3.915 | 11 ms |
 | Profil mit Score und Achievements | 202 | 231 ms |
-| Portfolio mit Wertverlauf (30 Tage, je 300 Karten) | 61 | 775 ms |
+| Portfolio mit Wertverlauf (30 Tage, je 300 Karten), vor den Tagesständen | 61 | 775 ms |
 | Markt: Gewinner und Verlierer | 12.270 | 3 ms |
 | Beobachtete Karten | 2.857 | 16 ms |
+
+Mit den täglichen Portfolio-Ständen braucht der Wertverlauf selbst unter 1 ms; auf einer Maschine mit 4 Kernen sank der Median des Portfolio-Abrufs von 310 auf 127 ms ([Messung](docs/ARCHITEKTUR.md#portfolio-verlauf)).
 
 Alle Messwerte, Bedingungen und das Vorgehen zum Nachmessen stehen in [docs/ARCHITEKTUR.md](docs/ARCHITEKTUR.md#lasttest).
 
@@ -235,7 +237,7 @@ graphify/            Wissensgraph des Repositorys zur Orientierung (siehe graphi
 - [ ] Scanner an echten Fotos messen, gelerntes Bildmodell
 - [ ] Anmeldung, Abo und Einmalkauf
 - [ ] Euro-Preise von Cardmarket; Graded-Preise und Population mit echtem Tarif prüfen
-- [ ] Portfolio-Verlauf als tägliche Momentaufnahme je Nutzer, damit er bei großen Sammlungen schnell bleibt
+- [x] Portfolio-Verlauf als tägliche Momentaufnahme je Nutzer, damit er bei großen Sammlungen schnell bleibt
 
 ## Rechtliches
 
