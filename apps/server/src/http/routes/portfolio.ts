@@ -57,25 +57,21 @@ export function registerPortfolioRoutes(app: FastifyInstance, db: Db, authentica
 
     // Verlauf: der heutige Bestand zu den Preisen jedes Tages im Zeitraum. Wie bei
     // Börsen-Apps zeigt das, wie sich der Wert der jetzigen Sammlung entwickelt hat.
-    const column = currency === 'EUR' ? 'market_price_eur' : 'market_price_usd';
-    // LATERAL zwingt je Karte einen Griff in den Index (card_id, day). Ein Hash-Join
-    // läse sonst die ganze Preistabelle. Lange Zeiträume nur jeden 7. bzw. 30. Tag:
-    // Mehr Punkte zeigt das Diagramm ohnehin nicht.
+    // Die Tagesstände pflegt die Datenbank selbst (portfolio_snapshots, Migration 006),
+    // der Abruf liest also höchstens eine Zeile je Tag. Lange Zeiträume nur jeden
+    // 7. bzw. 30. Tag: Mehr Punkte zeigt das Diagramm ohnehin nicht.
+    const column = currency === 'EUR' ? 'value_eur' : 'value_usd';
+    const priceColumn = currency === 'EUR' ? 'market_price_eur' : 'market_price_usd';
     const step = days > 400 ? 30 : days > 90 ? 7 : 1;
     const history = await db.query<{ day: string; amount: number }>(
-      `select ph.day, sum(o.quantity * ph.price)::numeric(14, 2) as amount
-       from unnest($1::text[], $2::int[]) as o (card_id, quantity)
-       cross join lateral (
-         select h.day, h.${column} as price
-         from price_history h
-         where h.card_id = o.card_id
-           and h.day >= current_date - $3::int
-           and (current_date - h.day) % $4::int = 0
-           and h.${column} is not null
-       ) ph
-       group by ph.day
-       order by ph.day`,
-      [owned.rows.map((row) => row.card_id), owned.rows.map((row) => row.quantity), days, step],
+      `select day, ${column} as amount
+       from portfolio_snapshots
+       where user_id = $1
+         and day >= current_date - $2::int
+         and (current_date - day) % $3::int = 0
+         and ${column} > 0
+       order by day`,
+      [userId, days, step],
     );
     const points = history.rows.map((row) => ({ day: row.day, amount: row.amount }));
     // Der heutige Punkt ist der aktuelle Wert, auch wenn der Tagesstand noch fehlt.
@@ -96,7 +92,7 @@ export function registerPortfolioRoutes(app: FastifyInstance, db: Db, authentica
        from unnest($1::text[], $2::int[]) as o (card_id, quantity)
        join cards c on c.id = o.card_id
        join sets s on s.id = c.set_id
-       order by o.quantity * coalesce(c.${column}, 0) desc, c.name
+       order by o.quantity * coalesce(c.${priceColumn}, 0) desc, c.name
        limit 5`,
       [owned.rows.map((row) => row.card_id), owned.rows.map((row) => row.quantity)],
     );

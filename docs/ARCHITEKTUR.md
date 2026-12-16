@@ -25,6 +25,7 @@ PostgreSQL ◄──────── Abgleich (ein Prozess, per Cron) ◄─�
 | Der Abgleich ist ein eigener Prozess mit Datenbank-Sperre | Er läuft genau einmal, egal wie viele Server-Instanzen es gibt |
 | `collection_items` ist nach `user_id` in 16 Teile gestreut, jede Abfrage beginnt mit `user_id` | Die größte Tabelle bleibt in kleinen Indizes. Eine Abfrage trifft genau einen Teil |
 | `price_history` ist nach Monat geteilt | Abfragen lesen nur die betroffenen Monate. Alte Monate lassen sich als Ganzes entfernen |
+| `portfolio_snapshots` hält den Portfolio-Wert je Nutzer und Tag, Trigger pflegen ihn | Der Portfolio-Verlauf liest höchstens eine Zeile je Tag statt je Karte in die Preistabelle zu greifen |
 | Schreiben in Stapeln (`unnest`), ein Befehl je Stapel | Der Abgleich von 50.000 Karten braucht wenige Dutzend Befehle statt 50.000 |
 | `PUT` setzt den Bestand auf einen festen Wert | Die App darf nach einem Funkloch gefahrlos wiederholen |
 
@@ -96,7 +97,7 @@ Mit dem Design aus dem Moodboard kamen vier Abrufe dazu (gleiche Daten und Masch
 | Abruf | Anfragen pro Sekunde | Median | 99 % schneller als |
 | --- | --- | --- | --- |
 | Profil mit Score, Achievements und Seltenheiten | 202 | 231 ms | 657 ms |
-| Portfolio mit 30 Tagen Verlauf (300 Karten je Nutzer) | 61 | 775 ms | 1.078 ms |
+| Portfolio mit 30 Tagen Verlauf (300 Karten je Nutzer), vor den Tagesständen | 61 | 775 ms | 1.078 ms |
 | Beobachtete Karten | 2.857 | 16 ms | 33 ms |
 | Markt: Gewinner und Verlierer | 12.270 | 3 ms | 9 ms |
 
@@ -112,7 +113,27 @@ npm run loadtest -w @value/server
 
 ### Portfolio-Verlauf
 
-Der Verlauf zeigt den heutigen Bestand zu den Preisen jedes Tages, wie bei Börsen-Apps. Der Server greift je Karte über den Index `(card_id, day)` in die Preistabelle (`LATERAL`), statt sie ganz zu lesen; ein normaler Join las bei 1,5 Mio. Preisständen alles und schaffte 4 Anfragen pro Sekunde. Lange Zeiträume nimmt er nur jeden 7. (`1J`) bzw. 30. Tag (`Max`). Bei 300 Karten sind das je Abruf rund 9.000 Indexzugriffe; bei kaltem Speicher dauert ein Abruf bis eine Sekunde. Für große Sammlungen ist der nächste Schritt eine tägliche Momentaufnahme des Werts je Nutzer, die der Abgleich nach den Preisen schreibt. Dann ist der Verlauf ein Zugriff auf höchstens 365 Zeilen.
+Der Verlauf zeigt den heutigen Bestand zu den Preisen jedes Tages, wie bei Börsen-Apps. Früher rechnete der Server ihn bei jedem Abruf aus: je Karte ein Griff in den Index `(card_id, day)` der Preistabelle, bei 300 Karten und 30 Tagen rund 9.000 Indexzugriffe.
+
+Seit Migration 006 liegt der Wert je Nutzer und Tag fertig in `portfolio_snapshots`, in Dollar und Euro. Der Abruf liest daraus höchstens eine Zeile je Tag (lange Zeiträume nur jeden 7. bzw. 30. Tag). Die Tabelle ist wie die Sammlung nach `user_id` in 16 Teile gestreut.
+
+Die Tagesstände pflegt die Datenbank selbst, über Trigger je Befehl auf `collection_items` und `price_history`, in derselben Transaktion wie die Änderung:
+
+- Ändert sich die Sammlung, kommt für jede Karte (neue Menge − alte Menge) × Tagespreis auf jeden Tag, für den es einen Preis gibt. Eine neue Karte zählt also auch rückwirkend, wie bisher.
+- Ändert sich ein Preis (täglicher Abgleich, nachgetragener Verlauf), kommt für jeden Besitzer Menge × (neuer − alter Preis) auf diesen Tag. Den Besitzer findet der neue Index `collection_items (card_id)`.
+
+Beides sind Zu- und Abschläge. Gleichzeitige Änderungen stören sich nicht, und kein Schreibpfad (App, Scanner, Abgleich, Seeds) muss daran denken. Ein Test vergleicht die Tagesstände nach jeder Art von Änderung mit einer frischen Rechnung.
+
+Messung auf einer Maschine mit 4 Kernen und den Daten aus `seed:load`, 50 Verbindungen, je 12 Sekunden:
+
+| Abruf | vorher | mit Tagesständen |
+| --- | --- | --- |
+| Portfolio `1M` | 158 Anfragen/s, Median 310 ms | 390 Anfragen/s, Median 127 ms |
+| Portfolio `1J` | 192 Anfragen/s, Median 262 ms | 455 Anfragen/s, Median 107 ms |
+| Portfolio `Max` | 199 Anfragen/s, Median 252 ms | 416 Anfragen/s, Median 116 ms |
+| Karte eintragen | 7.428 Anfragen/s, Median 6 ms | 2.234 Anfragen/s, Median 21 ms |
+
+Der Verlauf selbst braucht jetzt unter 1 ms. Der Rest des Portfolio-Abrufs ist der heutige Bestand mit Preisen (300 Karten, etwa 13 ms bei kaltem Speicher) und die Top-Karten. Dafür wird das Schreiben teurer: Eine eingetragene Karte ändert eine Zeile je Tag mit Preis, bei einem Jahr Verlauf also bis zu 365 Zeilen. Die Migration übernimmt vorhandene Daten einmal; bei 3 Mio. Sammlungseinträgen dauerte das 95 Sekunden.
 
 ### Grading und Elemente
 

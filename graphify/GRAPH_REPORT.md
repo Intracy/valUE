@@ -1,20 +1,20 @@
-# Graph Report - value  (2026-11-18)
+# Graph Report - value  (2026-12-16)
 
 ## Corpus Check
 - cluster-only mode — file stats not available
 
 ## Summary
-- 1052 nodes · 2689 edges · 73 communities (49 shown, 24 thin omitted)
+- 1057 nodes · 2702 edges · 75 communities (50 shown, 25 thin omitted)
 - Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 49 edges (avg confidence: 0.84)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `c6c92ab4`
+- Built from commit: `68d8c15d`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
-- AppText
+- Portfolio- und Profilansicht
 - app.ts
 - identify.ts
 - portfolio.ts
@@ -22,7 +22,7 @@
 - Expo-App-Konfiguration
 - Preisquelle PPT
 - CI-Pipeline
-- index.ts
+- Achievements und Ränge
 - Docker Compose
 - dependencies
 - Server-Abhängigkeiten
@@ -34,19 +34,19 @@
 - mobile/package.json
 - API-Vertrag Paket
 - Tab-Navigation
-- sync.test.ts
-- currency.tsx
+- Testdatenbank und Hilfen
+- Sammlungsansicht und Sets
 - Produktvision & Features
 - API-Types-TS-Config
 - App-TS-Config
-- queries.ts
+- API-Typen und Client
 - Build-Config
 - App-Skripte
 - Lasttest
 - [cardId].tsx
 - Docker-Compose (NAS)
 - Paket: expo-font
-- scan.ts
+- Anonyme Anmeldung
 - Scanner-Oberfläche
 - Karte im Foto finden
 - Paket: expo-image-manipulator
@@ -55,10 +55,10 @@
 - Konfiguration und Abgleich-CLI
 - Paket: expo-splash-screen
 - ocr.ts
-- seed-demo.ts
-- catalog-cli.ts
+- Demo-Kartenbilder
+- Fingerabdruck-Job
 - routes/catalog.ts
-- Bild-Fingerabdruck (Farbraster + Kanten)
+- Kartendetail-Ansicht
 - Zweite Stufe: Kartenmerkmale (Nummer, Jahr, Attacken, KP, Illustrator)
 - react-native-reanimated@4.7.1
 - Sammlung und Fortschritt
@@ -76,7 +76,7 @@
 - expo-haptics
 - expo-linking@~58.0.17
 - @expo/ui@~58.0.28
-- profil/index.tsx
+- Farbschema und Markt
 - expo-web-browser@~58.0.8
 - react-dom@19.3.0
 - real-scan-benchmark.ts
@@ -86,6 +86,8 @@
 - Web-Tab-Leiste
 - react-native-screens@~4.30.1
 - react-native-worklets@0.13.0
+- TCGdex-Client
+- Tab-Leiste
 
 ## God Nodes (most connected - your core abstractions)
 1. `usePalette()` - 54 edges
@@ -104,10 +106,10 @@
   docs/ARCHITEKTUR.md → apps/server/src/sources/price-source.ts
 - `Dollar ↔ Euro per Tipp (EZB-Kurs)` --implements--> `Price()`  [EXTRACTED]
   docs/DESIGN.md → apps/mobile/src/components/currency.tsx
-- `PPT-Preise über TCGdex-ID zugeordnet` --implements--> `applyPrices()`  [EXTRACTED]
-  docs/SCANNER.md → apps/server/src/sync/store.ts
 - `Grading-Preise, Population & Elemente aus der Quelle` --implements--> `normalizeElement()`  [EXTRACTED]
   docs/ARCHITEKTUR.md → apps/server/src/domain/elements.ts
+- `PPT-Preise über TCGdex-ID zugeordnet` --implements--> `applyPrices()`  [EXTRACTED]
+  docs/SCANNER.md → apps/server/src/sync/store.ts
 - `Ergebnisse: eindeutig / unsicher / nichts` --implements--> `ScanOutcome`  [INFERRED]
   docs/SCANNER.md → apps/server/src/scan/identify.ts
 
@@ -119,43 +121,43 @@
 - **Skalierungsentscheidungen** — arch_stateless_api, arch_etag_cdn, arch_partition_collection, arch_partition_price_history, arch_batch_unnest, arch_server_only_provider [EXTRACTED 1.00]
 - **Scan-Erkennungspipeline** — scan_fingerprint, scan_ocr_tesseract, scan_signal_weighting, apps_server_src_scan_identify, apps_server_src_scan_ocr, apps_server_src_scan_image [EXTRACTED 1.00]
 
-## Communities (73 total, 24 thin omitted)
+## Communities (75 total, 25 thin omitted)
 
-### Community 0 - "AppText"
-Cohesion: 0.15
-Nodes (42): useFavorites(), useOwnedInSet(), useProfile(), useSetQuantity(), GradeBlock(), KarteScreen(), Direction, DIRECTIONS (+34 more)
+### Community 0 - "Portfolio- und Profilansicht"
+Cohesion: 0.20
+Nodes (25): usePortfolio(), useProfile(), useUpdateProfile(), MarktScreen(), PortfolioScreen(), RANGES, Stat(), styles (+17 more)
 
 ### Community 1 - "app.ts"
-Cohesion: 0.10
-Nodes (15): Db, createExchangeRates(), ECB_DAILY_URL, ExchangeRates, parseEcbUsdRate(), AppOptions, buildApp(), OcrEngine (+7 more)
+Cohesion: 0.09
+Nodes (25): Db, DbClient, withTransaction(), createExchangeRates(), ECB_DAILY_URL, ExchangeRates, parseEcbUsdRate(), AppOptions (+17 more)
 
 ### Community 2 - "identify.ts"
-Cohesion: 0.16
-Nodes (23): CandidateDetails, CandidateFacts, clamp(), decide(), Identification, identifyImage(), scoreCandidate(), ScoredCandidate (+15 more)
+Cohesion: 0.14
+Nodes (22): CandidateDetails, CandidateFacts, clamp(), decide(), Identification, identifyImage(), scoreCandidate(), ScoredCandidate (+14 more)
 
 ### Community 3 - "portfolio.ts"
-Cohesion: 0.20
-Nodes (11): CARD_COLUMNS, isRange(), RANGE_DAYS, registerPortfolioRoutes(), round2(), Portfolio-Verlauf per LATERAL-Indexzugriff, Currency, FavoriteResponse (+3 more)
+Cohesion: 0.25
+Nodes (11): badRequest(), HttpError, notFound(), CARD_COLUMNS, isRange(), RANGE_DAYS, registerPortfolioRoutes(), round2() (+3 more)
 
 ### Community 4 - "appearance.tsx"
-Cohesion: 0.08
-Nodes (26): queryClient, useExchangeRate(), RootLayout(), Themed(), TabsLayout(), AppTabs(), CurrencyProvider(), load() (+18 more)
+Cohesion: 0.12
+Nodes (24): queryClient, useExchangeRate(), RootLayout(), Themed(), AppTextProps, CurrencyContext, CurrencyProvider(), CurrencyState (+16 more)
 
 ### Community 5 - "Expo-App-Konfiguration"
 Cohesion: 0.08
 Nodes (25): backgroundColor, backgroundImage, foregroundImage, monochromeImage, adaptiveIcon, predictiveBackGestureEnabled, reactCompiler, typedRoutes (+17 more)
 
 ### Community 6 - "Preisquelle PPT"
-Cohesion: 0.09
-Nodes (39): asIsoDate(), asIsoTimestamp(), asNumber(), asText(), FetchLike, GRADE_PRICE_KEYS, GRADERS, isObject() (+31 more)
+Cohesion: 0.08
+Nodes (43): evaluateAchievements(), asIsoDate(), asIsoTimestamp(), asNumber(), asText(), FetchLike, GRADE_PRICE_KEYS, GRADERS (+35 more)
 
 ### Community 7 - "CI-Pipeline"
 Cohesion: 0.08
 Nodes (25): runs-on, services, steps, POSTGRES_DB, POSTGRES_PASSWORD, POSTGRES_USER, TEST_DATABASE_URL, jobs (+17 more)
 
-### Community 8 - "index.ts"
-Cohesion: 0.11
-Nodes (22): Props, Props, ACHIEVEMENTS, CollectionStats, Definition, rankForLevel(), TIERS, Achievement (+14 more)
+### Community 8 - "Achievements und Ränge"
+Cohesion: 0.24
+Nodes (8): ACHIEVEMENTS, CollectionStats, Definition, rankForLevel(), TIERS, Achievement, AchievementTier, Element
 
 ### Community 9 - "Docker Compose"
 Cohesion: 0.12
@@ -186,8 +188,8 @@ Cohesion: 0.13
 Nodes (15): scripts, build, catalog, dev, fingerprints, loadtest, migrate, ppt:probe (+7 more)
 
 ### Community 16 - "TCGdex-Katalog"
-Cohesion: 0.13
-Nodes (25): normalizeElement(), cardImageUrl(), cardText(), catalogId(), CatalogLanguage, isDigitalOnly(), LANGUAGE_NAMES, mapTcgdexCard() (+17 more)
+Cohesion: 0.11
+Nodes (30): normalizeElement(), cardImageUrl(), cardText(), CATALOG_LANGUAGES, catalogId(), CatalogLanguage, isDigitalOnly(), LANGUAGE_NAMES (+22 more)
 
 ### Community 17 - "mobile/package.json"
 Cohesion: 0.16
@@ -201,13 +203,13 @@ Nodes (11): description, devDependencies, typescript@~6.0.3, typescript, main, n
 Cohesion: 0.33
 Nodes (5): MarktLayout(), PortfolioLayout(), ProfilLayout(), SammlungLayout(), TabStack()
 
-### Community 20 - "sync.test.ts"
-Cohesion: 0.11
-Nodes (16): SourceCard, SourceError, SourceGrade, SourceGrader, SourcePrinting, createTcgdexClient(), db, fakeTcgdex() (+8 more)
+### Community 20 - "Testdatenbank und Hilfen"
+Cohesion: 0.12
+Nodes (12): migrate(), createPool(), setup(), resetData(), testDatabaseUrl(), testDb(), db, db (+4 more)
 
-### Community 21 - "currency.tsx"
-Cohesion: 0.20
-Nodes (12): AppTextProps, CurrencyContext, CurrencyState, Display, PriceProps, useConvert(), useCurrency(), formatMoney() (+4 more)
+### Community 21 - "Sammlungsansicht und Sets"
+Cohesion: 0.14
+Nodes (22): invalidateCollection(), useCollectionProgress(), useRemoveCard(), useSetQuantity(), SammlungScreen(), SetCard(), styles, View_ (+14 more)
 
 ### Community 22 - "Produktvision & Features"
 Cohesion: 0.25
@@ -221,9 +223,9 @@ Nodes (8): compilerOptions, module, moduleResolution, noEmit, skipLibCheck, stri
 Cohesion: 0.25
 Nodes (7): compilerOptions, paths, strict, extends, include, @/assets/*, expo/tsconfig.base
 
-### Community 25 - "queries.ts"
-Cohesion: 0.10
-Nodes (28): API_URL, ApiRequestError, request(), RequestOptions, invalidateCollection(), keys, SetQuantityInput, useCard() (+20 more)
+### Community 25 - "API-Typen und Client"
+Cohesion: 0.07
+Nodes (48): API_URL, ApiRequestError, request(), RequestOptions, keys, SetQuantityInput, useCard(), useMovers() (+40 more)
 
 ### Community 26 - "Build-Config"
 Cohesion: 0.25
@@ -239,59 +241,59 @@ Nodes (5): autocannon@^8.0.0, authed(), etag, token(), autocannon
 
 ### Community 29 - "[cardId].tsx"
 Cohesion: 0.13
-Nodes (25): Mode, StepButton(), styles, Props, styles, CardTile, shortNumber(), styles (+17 more)
+Nodes (30): AppText(), styles, CardTile, shortNumber(), styles, ACHIEVEMENT_SYMBOLS, AchievementBadge(), ButtonProps (+22 more)
 
 ### Community 30 - "Docker-Compose (NAS)"
 Cohesion: 0.05
 Nodes (46): build, depends_on, environment, restart, context, dockerfile, build, command (+38 more)
 
-### Community 32 - "scan.ts"
-Cohesion: 0.18
-Nodes (15): withTransaction(), Authenticator, createAnonymousUser(), createAuthenticator(), hashToken(), badRequest(), HttpError, notFound() (+7 more)
+### Community 32 - "Anonyme Anmeldung"
+Cohesion: 0.43
+Nodes (5): createAnonymousUser(), createAuthenticator(), hashToken(), unauthorized(), Schnittstelle /v1
 
 ### Community 33 - "Scanner-Oberfläche"
-Cohesion: 0.16
-Nodes (25): GuideOverlay(), AreaChart(), ChartProps, Ring(), RingProps, smoothPath(), Sparkline(), styles (+17 more)
+Cohesion: 0.17
+Nodes (24): GuideOverlay(), AreaChart(), ChartProps, Ring(), RingProps, smoothPath(), Sparkline(), styles (+16 more)
 
 ### Community 34 - "Karte im Foto finden"
 Cohesion: 0.43
 Nodes (4): CardFrame, cropToCard(), findCardFrame(), sharp
 
 ### Community 37 - "Kamera und Zuschnitt"
-Cohesion: 0.16
-Nodes (19): useConfirmScan(), useScanCard(), LIVE_CAMERA, messageFor(), Phase, RoundButton(), ScanScreen(), styles (+11 more)
+Cohesion: 0.13
+Nodes (22): useConfirmScan(), useScanCard(), LIVE_CAMERA, messageFor(), Phase, RoundButton(), ScanScreen(), styles (+14 more)
 
 ### Community 38 - "Konfiguration und Abgleich-CLI"
-Cohesion: 0.09
-Nodes (25): Config, csv(), loadConfig(), schema, config, db, here, migrate() (+17 more)
+Cohesion: 0.08
+Nodes (18): Config, csv(), loadConfig(), schema, config, db, here, migrationsDir (+10 more)
 
 ### Community 40 - "ocr.ts"
-Cohesion: 0.15
-Nodes (9): createOcrPool(), createPool(), DIGIT_FIXES, langPath(), LowerFacts, OcrResult, Pool, require (+1 more)
+Cohesion: 0.16
+Nodes (10): copyrightYear(), createPool(), DIGIT_FIXES, langPath(), OcrResult, parseCardNumber(), parseLowerText(), Pool (+2 more)
 
-### Community 41 - "seed-demo.ts"
-Cohesion: 0.22
-Nodes (12): demoCardSvg(), demoNames, DemoTheme, demoThemes, escapeXml(), random(), demoCards(), demoGrades() (+4 more)
+### Community 41 - "Demo-Kartenbilder"
+Cohesion: 0.38
+Nodes (6): demoCardSvg(), demoNames, DemoTheme, demoThemes, escapeXml(), random()
 
-### Community 42 - "catalog-cli.ts"
-Cohesion: 0.27
-Nodes (7): computeMissingFingerprints(), quantize(), CATALOG_LANGUAGES, fingerprintImageUrl(), config, db, removeDemoCatalog()
+### Community 42 - "Fingerabdruck-Job"
+Cohesion: 0.21
+Nodes (8): computeMissingFingerprints(), quantize(), fingerprintImageUrl(), config, db, Tabelle sync_runs, Gelerntes Bildmodell (CLIP) – nächster Schritt, Bild-Fingerabdruck (Farbraster + Kanten)
 
 ### Community 43 - "routes/catalog.ts"
-Cohesion: 0.26
-Nodes (11): ALIASES, ELEMENTS, isElement(), byGradeDesc(), CardRow, registerCatalogRoutes(), computeMovers(), SetRow (+3 more)
+Cohesion: 0.15
+Nodes (16): ALIASES, ELEMENTS, isElement(), CatalogVersion, byGradeDesc(), CardRow, registerCatalogRoutes(), computeMovers() (+8 more)
 
-### Community 44 - "Bild-Fingerabdruck (Farbraster + Kanten)"
-Cohesion: 0.33
-Nodes (4): Katalogversion, Tabelle sync_runs, Gelerntes Bildmodell (CLIP) – nächster Schritt, Bild-Fingerabdruck (Farbraster + Kanten)
+### Community 44 - "Kartendetail-Ansicht"
+Cohesion: 0.27
+Nodes (15): useFavorites(), useOwnedInSet(), useToggleFavorite(), authedRequest(), GradeBlock(), KarteScreen(), Mode, StepButton() (+7 more)
 
 ### Community 45 - "Zweite Stufe: Kartenmerkmale (Nummer, Jahr, Attacken, KP, Illustrator)"
 Cohesion: 0.22
 Nodes (8): scoreDetails(), digitTokens(), matchPrintedNumber(), parseHp(), Scan-Benchmark mit simulierten Fotos, Messung mit echten Kartenbildern im 57.000er-Katalog, Echtes Foto: Venusaur Base Set 2, Messung mit allen Bisaflor-Varianten
 
 ### Community 47 - "Sammlung und Fortschritt"
-Cohesion: 0.14
-Nodes (19): evaluateAchievements(), cardXp(), RARITY_TIERS, rarityTier(), scoreTrack(), VINTAGE_BEFORE, XP_BY_TIER, registerCollectionRoutes() (+11 more)
+Cohesion: 0.24
+Nodes (12): cardXp(), RARITY_TIERS, rarityTier(), scoreTrack(), VINTAGE_BEFORE, XP_BY_TIER, registerCollectionRoutes(), round2() (+4 more)
 
 ### Community 48 - "synthetic-photo.ts"
 Cohesion: 0.53
@@ -303,39 +305,43 @@ Nodes (9): compose(), git_(), log(), PATH, update.sh script, Einrichten und aktu
 
 ### Community 53 - "sync.ts"
 Cohesion: 0.13
-Nodes (25): DbClient, ExportPrintingRow, PriceSource, runPopulationSync(), applyPrices(), bumpCatalogVersion(), numberSort(), priceTargets() (+17 more)
+Nodes (31): demoCards(), demoGrades(), demoSets, ELEMENT_CYCLE, RARITIES, seedDemo(), PriceSource, SourceCard (+23 more)
 
-### Community 63 - "profil/index.tsx"
-Cohesion: 0.10
-Nodes (35): APPEARANCE, levelProgress(), styles, styles, View_, VIEWS, RowProps, styles (+27 more)
+### Community 63 - "Farbschema und Markt"
+Cohesion: 0.09
+Nodes (30): Direction, DIRECTIONS, PERIODS, styles, useDebounced(), RowProps, styles, MessageProps (+22 more)
 
 ### Community 66 - "real-scan-benchmark.ts"
-Cohesion: 0.11
-Nodes (17): CatalogVersion, createCatalogVersion(), identifyCard(), FINGERPRINT_DIM, BenchCard, { cards, photos }, COMMON, db (+9 more)
+Cohesion: 0.17
+Nodes (9): BenchCard, { cards, photos }, COMMON, db, difficulty, [dir, fillerArg, variantsArg, difficultyArg], fillers, ocr (+1 more)
 
 ### Community 70 - "Web-Tab-Leiste"
-Cohesion: 0.23
-Nodes (13): AppTabs(), Bar(), Narrow, ScanButton(), styles, TabButton(), useNarrow(), WebSymbol (+5 more)
+Cohesion: 0.33
+Nodes (8): AppTabs(), Bar(), Narrow, ScanButton(), styles, TabButton(), useNarrow(), WebSymbol
+
+### Community 73 - "TCGdex-Client"
+Cohesion: 0.25
+Nodes (5): SourceError, createTcgdexClient(), db, fakeTcgdex(), fixture
 
 ## Knowledge Gaps
-- **13 isolated node(s):** `expo/tsconfig.base`, `./tsconfig.json`, `PATH`, `Rate-Limit-Zähler in Redis (offen)`, `Erkennung auf dem Gerät (Apple Vision / ML Kit)` (+8 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 350 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **24 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **13 isolated node(s):** `expo/tsconfig.base`, `./tsconfig.json`, `PATH`, `Rate-Limit-Zähler in Redis (offen)`, `Achievements & Profil-Schmuck (geplant)` (+8 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 354 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **25 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `scripts` connect `Server-Skripte` to `Server-Abhängigkeiten`?**
-  _High betweenness centrality (0.043) - this node is a cross-community bridge._
+  _High betweenness centrality (0.051) - this node is a cross-community bridge._
 - **What connects `expo/tsconfig.base`, `./tsconfig.json`, `PATH` to the rest of the system?**
   _13 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `AppText` be split into smaller, more focused modules?**
-  _Cohesion score 0.1484848484848485 - nodes in this community are weakly interconnected._
-- **Why does `react-native` connect `currency.tsx` to `AppText`, `Scanner-Oberfläche`, `appearance.tsx`, `Kamera und Zuschnitt`, `Web-Tab-Leiste`, `dependencies`, `mobile/package.json`, `queries.ts`, `[cardId].tsx`, `profil/index.tsx`?**
-  _High betweenness centrality (0.041) - this node is a cross-community bridge._
 - **Should `app.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.10344827586206896 - nodes in this community are weakly interconnected._
-- **Why does `fastify` connect `app.ts` to `scan.ts`, `identify.ts`, `portfolio.ts`, `routes/catalog.ts`, `Server-Abhängigkeiten`, `Sammlung und Fortschritt`?**
-  _High betweenness centrality (0.038) - this node is a cross-community bridge._
+  _Cohesion score 0.08686868686868687 - nodes in this community are weakly interconnected._
+- **Why does `fastify` connect `app.ts` to `Anonyme Anmeldung`, `portfolio.ts`, `Fingerabdruck-Job`, `routes/catalog.ts`, `Server-Abhängigkeiten`, `Sammlung und Fortschritt`, `Testdatenbank und Hilfen`?**
+  _High betweenness centrality (0.037) - this node is a cross-community bridge._
+- **Should `identify.ts` be split into smaller, more focused modules?**
+  _Cohesion score 0.14153846153846153 - nodes in this community are weakly interconnected._
+- **Why does `vitest` connect `Testdatenbank und Hilfen` to `Karte im Foto finden`, `Preisquelle PPT`, `TCGdex-Client`, `Fingerabdruck-Job`, `Server-Abhängigkeiten`, `Server-Dev-Abhängigkeiten`?**
+  _High betweenness centrality (0.030) - this node is a cross-community bridge._
 - **Should `appearance.tsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.07954545454545454 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.1168091168091168 - nodes in this community are weakly interconnected._
