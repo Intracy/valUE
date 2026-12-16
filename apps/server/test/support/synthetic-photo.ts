@@ -16,6 +16,8 @@ export interface PhotoOptions {
   seed: number;
   /** 0 = sauberes Foto, 1 = schwierige Bedingungen. */
   difficulty?: number;
+  /** Breite des Fotos in Pixeln, wie die App es schickt. Unschärfe und Lichtreflex wachsen mit. */
+  width?: number;
 }
 
 function rng(seed: number) {
@@ -28,10 +30,10 @@ function rng(seed: number) {
   };
 }
 
-const W = 630;
-const H = 880;
-
 export async function syntheticPhoto(imageUrl: string, options: PhotoOptions): Promise<Buffer> {
+  const W = options.width ?? 630;
+  const H = Math.round((W * 880) / 630);
+  const k = W / 630;
   const r = rng(options.seed);
   const d = options.difficulty ?? 0.6;
   const between = (low: number, high: number) => low + (high - low) * r();
@@ -65,12 +67,12 @@ export async function syntheticPhoto(imageUrl: string, options: PhotoOptions): P
 
   // Lichtreflex: weiche, helle Ellipse.
   const glare = Buffer.from(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><defs><radialGradient id="r"><stop offset="0" stop-color="#fff" stop-opacity="${between(0, 0.55) * d}"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><ellipse cx="${between(0.2, 0.8) * W}" cy="${between(0.2, 0.8) * H}" rx="${between(80, 220)}" ry="${between(60, 160)}" fill="url(#r)"/></svg>`,
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><defs><radialGradient id="r"><stop offset="0" stop-color="#fff" stop-opacity="${between(0, 0.55) * d}"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><ellipse cx="${between(0.2, 0.8) * W}" cy="${between(0.2, 0.8) * H}" rx="${between(80, 220) * k}" ry="${between(60, 160) * k}" fill="url(#r)"/></svg>`,
   );
 
   // Teile außerhalb des Rahmens abschneiden: sharp verlangt, dass Overlays hineinpassen.
   const placed = await sharp(background)
-    .composite([{ input: await clipToCanvas(card, left, top), left: 0, top: 0 }, { input: glare }])
+    .composite([{ input: await clipToCanvas(card, left, top, W, H), left: 0, top: 0 }, { input: glare }])
     .png()
     .toBuffer();
 
@@ -83,7 +85,7 @@ export async function syntheticPhoto(imageUrl: string, options: PhotoOptions): P
       [0, 0, 1 + tint[2]!],
     ]);
   const blur = between(0.3, 0.3 + 1.4 * d);
-  if (blur > 0.3) photo = photo.blur(blur);
+  if (blur > 0.3) photo = photo.blur(blur * k);
 
   // Sensorrauschen.
   const { data, info } = await photo.raw().toBuffer({ resolveWithObject: true });
@@ -94,7 +96,7 @@ export async function syntheticPhoto(imageUrl: string, options: PhotoOptions): P
   return sharp(data, { raw: info }).jpeg({ quality: Math.round(between(55, 80)) }).toBuffer();
 }
 
-async function clipToCanvas(card: Buffer, left: number, top: number): Promise<Buffer> {
+async function clipToCanvas(card: Buffer, left: number, top: number, W: number, H: number): Promise<Buffer> {
   const meta = await sharp(card).metadata();
   const canvas = sharp({ create: { width: W, height: H, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } });
   const srcLeft = Math.max(0, -left);
