@@ -25,8 +25,12 @@ export interface OcrEngine {
   /**
    * `digits` beschränkt die Erkennung auf Ziffern und Schrägstrich, für die Kartennummer.
    * `japanese` liest mit japanischen Sprachdaten, für Namen japanischer Karten.
+   * `sparse` sucht verstreute Textstücke im ganzen Ausschnitt, ohne Zeichenbeschränkung.
+   * Liest die Kartennummer oft, wo `digits` scheitert: Steht neben der Nummer ein
+   * Seltenheitssymbol, Copyright oder Bildrand, verliert die Ziffernerkennung den
+   * Schrägstrich ("82/102 ◆" → "8211026") oder liest gar nichts.
    */
-  recognize(image: Buffer, options?: { digits?: boolean; japanese?: boolean }): Promise<OcrResult>;
+  recognize(image: Buffer, options?: { digits?: boolean; japanese?: boolean; sparse?: boolean }): Promise<OcrResult>;
   close(): Promise<void>;
 }
 
@@ -35,7 +39,7 @@ interface Pool {
   close(): Promise<void>;
 }
 
-function createPool(size: number, mode: 'text' | 'digits' | 'japanese'): Pool {
+function createPool(size: number, mode: 'text' | 'digits' | 'japanese' | 'sparse'): Pool {
   const digitsOnly = mode === 'digits';
   const language = mode === 'japanese' ? 'jpn' : 'eng';
   const idle: Worker[] = [];
@@ -52,7 +56,7 @@ function createPool(size: number, mode: 'text' | 'digits' | 'japanese'): Pool {
       errorHandler: () => undefined,
     });
     await worker.setParameters({
-      tessedit_pageseg_mode: PSM.SINGLE_BLOCK,
+      tessedit_pageseg_mode: mode === 'sparse' ? PSM.SPARSE_TEXT : PSM.SINGLE_BLOCK,
       preserve_interword_spaces: '1',
       // Fest je Worker: Eine leere Liste zurückzusetzen sperrt in tesseract.js alle Zeichen.
       ...(digitsOnly ? { tessedit_char_whitelist: '0123456789/' } : {}),
@@ -99,17 +103,19 @@ function createPool(size: number, mode: 'text' | 'digits' | 'japanese'): Pool {
 }
 
 /**
- * Drei kleine Pools: Text, nur Ziffern, Japanisch. Worker entstehen erst beim
- * ersten Bedarf; der japanische also nur, wenn japanische Karten gescannt werden.
+ * Vier kleine Pools: Text, nur Ziffern, Japanisch, verstreuter Text. Worker entstehen
+ * erst beim ersten Bedarf; der japanische also nur, wenn japanische Karten gescannt werden.
  */
 export function createOcrPool(size = 2): OcrEngine {
   const text = createPool(size, 'text');
   const digits = createPool(size, 'digits');
   const japanese = createPool(size, 'japanese');
+  const sparse = createPool(size, 'sparse');
   return {
-    recognize: (image, options = {}) => (options.digits ? digits : options.japanese ? japanese : text).recognize(image),
+    recognize: (image, options = {}) =>
+      (options.digits ? digits : options.japanese ? japanese : options.sparse ? sparse : text).recognize(image),
     close: async () => {
-      await Promise.all([text.close(), digits.close(), japanese.close()]);
+      await Promise.all([text.close(), digits.close(), japanese.close(), sparse.close()]);
     },
   };
 }

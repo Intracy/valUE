@@ -1,5 +1,5 @@
 import type { Db } from '../db/pool.js';
-import { adaptiveThreshold, binarize, fingerprint, invert, ocrRegions } from './image.js';
+import { adaptiveThreshold, binarize, fingerprint, invert, ocrRegions, shrink } from './image.js';
 import {
   copyrightYear,
   digitTokens,
@@ -194,22 +194,24 @@ async function identifyImage(
   /** Alles, was die Ziffernerkennung gelesen hat; die zweite Stufe gleicht es mit jeder Kandidatenkarte ab. */
   const digitTexts: string[] = [];
   const readNumber = async () => {
-    const variants = [
-      () => binarize(regions.numberLeft, 128),
-      () => binarize(regions.numberRight, 128),
-      () => adaptiveThreshold(regions.numberRight),
-      () => adaptiveThreshold(regions.numberLeft),
-      () => Promise.resolve(regions.numberLeft),
-      () => Promise.resolve(regions.numberRight),
-      () => binarize(regions.bottom, 110),
-      () => Promise.resolve(regions.bottom),
-      () => binarize(regions.bottom, 150),
-      () => invert(regions.numberRight),
-      () => invert(regions.numberLeft),
+    const variants: [() => Promise<Buffer>, { digits?: boolean; sparse?: boolean }][] = [
+      [() => binarize(regions.numberLeft, 128), { digits: true }],
+      [() => binarize(regions.numberRight, 128), { digits: true }],
+      // Ältere Karten (rechts unten, oft mit Seltenheitssymbol daneben): verstreuter Text liest dort viel öfter.
+      [async () => adaptiveThreshold(await shrink(regions.numberRight, 0.5)), { sparse: true }],
+      [async () => adaptiveThreshold(await shrink(regions.numberLeft, 0.5)), { sparse: true }],
+      [() => adaptiveThreshold(regions.numberRight), { digits: true }],
+      [() => adaptiveThreshold(regions.numberLeft), { digits: true }],
+      [() => Promise.resolve(regions.numberLeft), { digits: true }],
+      [() => Promise.resolve(regions.numberRight), { digits: true }],
+      [() => binarize(regions.bottom, 110), { digits: true }],
+      [() => Promise.resolve(regions.bottom), { digits: true }],
+      [() => binarize(regions.bottom, 150), { digits: true }],
+      [() => invert(regions.numberRight), { digits: true }],
+      [() => invert(regions.numberLeft), { digits: true }],
     ];
-    for (const next of variants) {
-      const variant = next();
-      const text = (await deps.ocr.recognize(await variant, { digits: true })).text;
+    for (const [next, options] of variants) {
+      const text = (await deps.ocr.recognize(await next(), options)).text;
       digitTexts.push(text);
       const parsed = parseCardNumber(text);
       if (parsed) return parsed;

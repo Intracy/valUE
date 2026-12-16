@@ -4,7 +4,10 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { seedDemo } from '../src/db/seed-demo.js';
 import { buildApp } from '../src/http/app.js';
 import { computeMissingFingerprints } from '../src/scan/fingerprint-job.js';
+import sharp from 'sharp';
+
 import { decide, scoreCandidate, scoreDetails, SCORING } from '../src/scan/identify.js';
+import { adaptiveThreshold, ocrRegions, shrink } from '../src/scan/image.js';
 import { createOcrPool } from '../src/scan/ocr.js';
 import { japaneseSimilarity, parseCardName, parseCardNumber, parseHp, parseJapaneseName, parseLowerText } from '../src/scan/ocr.js';
 import { resetData, testDb } from './helpers.js';
@@ -57,6 +60,26 @@ describe('Lesen von Name und Nummer', () => {
     expect(japaneseSimilarity(read!, 'サボネア')).toBe(1);
     expect(japaneseSimilarity(read!, 'ノクタス')).toBe(0);
   });
+});
+
+describe('Nummer alter Karten', () => {
+  it('liest "82/102" neben Copyright und Seltenheitssymbol mit verstreutem Text', async () => {
+    // Nachbau der unteren Zeile einer Karte von 1999: Nummer im gelben Rand, Copyright links, Symbol rechts.
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="630" height="880">
+      <rect width="630" height="880" fill="#e8c840"/><rect x="24" y="24" width="582" height="816" fill="#9a9a9a"/>
+      <text x="250" y="868" font-family="DejaVu Sans" font-size="13">©1999 Wizards.</text>
+      <text x="505" y="868" font-family="DejaVu Sans" font-weight="bold" font-size="13">82/102</text>
+      <rect x="566" y="858" width="9" height="9" fill="#111" transform="rotate(45 570 862)"/></svg>`;
+    const card = await sharp(Buffer.from(svg)).jpeg().toBuffer();
+    const regions = await ocrRegions(card);
+    const ocr = createOcrPool(1);
+    try {
+      const text = (await ocr.recognize(await adaptiveThreshold(await shrink(regions.numberRight, 0.5)), { sparse: true })).text;
+      expect(parseCardNumber(text)).toEqual({ number: 82, total: 102 });
+    } finally {
+      await ocr.close();
+    }
+  }, 30_000);
 });
 
 describe('Bewertung der Kandidaten', () => {

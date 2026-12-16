@@ -76,6 +76,7 @@ Das trennt vor allem Neuauflagen: Bisaflor aus Base Set (15/102, 1999), Base Set
 - **Örtliche Schwelle:** Für die Nummer zusätzlich eine Schwarz-Weiß-Fassung, die jeden Bildpunkt mit seiner Umgebung vergleicht. Eine feste Schwelle scheitert, sobald ein heller Kartenrand im Ausschnitt liegt.
 - **Nummer gegen Kandidaten prüfen:** Tesseract liest den Schrägstrich oft als Ziffer („18/130“ → „187130“). Die zweite Stufe prüft deshalb für jede Kandidatenkarte, ob eine gelesene Ziffernfolge auf ihre Nummer und Set-Größe endet (Copyright-Jahre vorher entfernt).
 - **Nummer:** Zuerst zwei eigene, stark vergrößerte Ausschnitte, links unten (neuere und japanische Karten) und rechts unten (ältere Karten), dann der ganze untere Streifen. Nummer und Gesamtzahl müssen in einer Zeile stehen. Eine Nummer weit über der Set-Größe wird vorne gekürzt („994/102“ → „94/102“), weil Störzeichen oft als Ziffer gelesen werden.
+- **Verstreuter Text für die Nummer:** Nach den ersten beiden Ziffernlesungen liest ein eigener Durchgang die Ausschnitte rechts und links unten halb so groß, mit örtlicher Schwelle, im Modus „verstreuter Text“ (Tesseract PSM 11) und ohne Zeichenbeschränkung. Die reine Ziffernerkennung verliert neben Seltenheitssymbol, Copyright oder Rahmen oft den Schrägstrich („82/102 ◆“ → „8211026“) oder liest nichts; der verstreute Text findet die Nummer als eigenes Stück.
 - **Japanisch:** Zeigt die Nummer auf eine japanische Karte oder passt der englisch gelesene Name zu keiner Karte, liest ein zweiter Durchgang mit japanischen Sprachdaten. Verglichen wird ohne Dakuten (ボ = ポ = ホ), weil die Texterkennung die kleinen Striche oft verwechselt.
 - **Deutsch und Englisch** liest dieselbe englische Texterkennung. Deutsche und englische Fassung einer Karte haben dasselbe Bild und dieselbe Nummer; der Name trennt sie. Heißt eine Karte in beiden Sprachen gleich (Pikachu), fragt der Scanner nach.
 
@@ -123,6 +124,21 @@ Messung mit `test/real-scan-benchmark.ts`: alle 109 gedruckten Karten namens Ven
 
 Base Set 2 wurde in zwei von vier Fotos eindeutig erkannt; in den beiden anderen stand es auf Platz 1, knapp vor Legendary Collection mit gleichem Bild, und der Scanner fragte nach. Ein Scan dauert mit der zweiten Stufe im Mittel 2,4 statt 1,8 Sekunden.
 
+### Testsatz mit 200 Karten
+
+Je 100 deutsche und englische Karten aus allen Epochen, von Grundset bis Karmesin & Purpur, mit echten Merkmalen von TCGdex. Die Bilder kommen von PokéWiki (deutsch, darunter 43 Karten vom Grundset bis Aquapolis, für die TCGdex keine deutschen Bilder hat) und pokemontcg.io (englisch). Je zwei simulierte Fotos (Schwierigkeit 0,5), 57.000 Füllkarten. Die Bilder liegen wegen der Rechte nicht im Repository.
+
+| | Platz 1 | eindeutig | Nummer gelesen |
+| --- | ---: | ---: | ---: |
+| Deutsch, Grundset bis e-Card | 88 % → 87 % | 69 % → 68 % | 39 % → 41 % |
+| Deutsch, EX bis HeartGold & SoulSilver | 91 % → 94 % | 75 % → 83 % | 25 % → 36 % |
+| Deutsch, ab Schwarz & Weiß | 94 % → 96 % | 87 % → 90 % | 83 % → 87 % |
+| Englisch, alle | 90 % → 90 % | 74 % → 77 % | 63 % → 68 % |
+
+Links vor, rechts nach dem Durchgang mit verstreutem Text. Insgesamt 91 % auf Platz 1, 78 % eindeutig, im Mittel 2,2 Sekunden. Einmal hielt der Scanner eine Füllkarte für eindeutig: Ihre nachgebildeten Merkmale passten zufällig; mit echten Karten trat das nicht auf.
+
+Bei den Karten bis 2003 liegt die Grenze nicht mehr an der Texterkennung, sondern an der Auflösung: Die App schickt 630 Pixel Breite, die Nummer ist dann rund 8 Pixel hoch. Auf sauberen Scans liest der verstreute Text sie meist, auf simulierten Handyfotos nur in rund einem Viertel der Fälle.
+
 ### Echtes Foto: Venusaur aus Base Set 2
 
 Ein Handyfoto von Tobias (Karte in Hülle, in der Hand, Zimmerlicht) gegen denselben Katalog mit allen Bisaflor-Varianten und 57.000 Füllkarten:
@@ -140,7 +156,7 @@ Das Foto liegt nicht im Repository.
 Diese Zahlen sind **keine Aussage über echte Fotos echter Karten.** Sie gelten für 54 erfundene Demo-Karten mit klarer Schrift und simulierten Störungen. Nicht abgedeckt:
 
 - **Katalogumfang:** Die Messung mit echten Bildern umfasst drei Karten; die übrigen 57.000 sind Füllkarten mit nachgebildeten Fingerabdrücken. Wie gut der einfache Fingerabdruck zwischen echten, ähnlich aufgebauten Karten trennt, zeigt erst ein Test mit dem vollen Katalog auf der NAS.
-- **Alte Karten:** Die Nummer der Sets bis etwa 2003 ist zu klein für die Texterkennung. Bei Karten mit häufigem Namen (Glurak) bleibt die Auswahlliste.
+- **Alte Karten:** Die Nummer der Sets bis etwa 2003 ist bei 630 Pixel Breite zu klein für die Texterkennung. Bei Karten mit häufigem Namen (Glurak) bleibt die Auswahlliste. Abhilfe wäre ein zusätzlicher, höher aufgelöster Ausschnitt des unteren Rands aus der App.
 - **Echte Fotos:** Hüllen und Toploader, Holo-Glanz, starke Perspektive, Hand im Bild. Auf keinem Gerät getestet.
 - **Varianten:** Normal, Holo und Reverse Holo sehen sich zu ähnlich für diesen Fingerabdruck. Deshalb wählt der Nutzer die Variante bei der Nachfrage selbst.
 - **Sprachen:** Deutsch läuft über die englischen Sprachdaten; Umlaute werden dabei manchmal falsch gelesen, die unscharfe Suche gleicht das meist aus. Japanisch braucht einen zweiten Durchgang und kostet dann rund eine Sekunde mehr.

@@ -159,6 +159,12 @@ export async function adaptiveThreshold(region: Buffer, sigma = 10, offset = 10)
   return sharp(out, { raw: { width: gray.info.width, height: gray.info.height, channels: 1 } }).png().toBuffer();
 }
 
+/** Verkleinert einen Ausschnitt; die stark vergrößerte Nummer liest der Modus `sparse` halb so groß besser. */
+export async function shrink(region: Buffer, factor: number): Promise<Buffer> {
+  const { width } = await sharp(region).metadata();
+  return sharp(region).resize({ width: Math.max(1, Math.round((width ?? 1) * factor)) }).png().toBuffer();
+}
+
 /** Umgekehrte Fassung eines Ausschnitts, falls die Helligkeit falsch eingeschätzt wurde. */
 export async function invert(region: Buffer): Promise<Buffer> {
   return sharp(region).negate({ alpha: false }).png().toBuffer();
