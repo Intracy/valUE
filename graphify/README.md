@@ -8,7 +8,7 @@ Wissensgraph des Repositorys, erzeugt mit [Graphify](https://github.com/Graphify
 | `GRAPH_REPORT.md` | Zusammenfassung: zentrale Knoten, auffällige Verbindungen, Bereiche, Fragen |
 | `graph.json` | Vollständige Graphdaten, abfragbar mit `graphify query`, `graphify path`, `graphify explain` |
 
-**Stand:** Commit `c6c92ab` (18.11.2026). 1.052 Knoten, 2.689 Verbindungen, 73 Bereiche.
+**Stand:** Commit `68d8c15` (16.12.2026). 1.073 Knoten, 2.764 Verbindungen, 72 Bereiche.
 
 **Grundlage:**
 

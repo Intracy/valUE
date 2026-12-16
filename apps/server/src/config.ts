@@ -60,6 +60,16 @@ const schema = z.object({
     .default('true')
     .transform((value) => value === 'true'),
   TCGDEX_URL: z.string().url().default('https://api.tcgdex.net/v2'),
+  /** Euro-Preise aus dem täglichen Preisführer von Cardmarket laden (frei, ohne Schlüssel). */
+  CARDMARKET_ENABLED: z
+    .enum(['true', 'false'])
+    .default('true')
+    .transform((value) => value === 'true'),
+  /** Adresse des Pokémon-Preisführers von Cardmarket. Nur für Tests ändern. */
+  CARDMARKET_PRICE_GUIDE_URL: z
+    .string()
+    .url()
+    .default('https://downloads.s3.cardmarket.com/productCatalog/priceGuide/price_guide_6.json'),
   /** Set-Liste höchstens so oft neu laden (kostet 1 Credit). */
   SYNC_SETS_REFRESH_HOURS: z.coerce.number().int().positive().default(168),
 });
@@ -99,6 +109,10 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env) {
       refreshDays: value.CATALOG_REFRESH_DAYS,
       removeDemo: value.CATALOG_REMOVE_DEMO,
       tcgdexUrl: value.TCGDEX_URL,
+    },
+    cardmarket: {
+      enabled: value.CARDMARKET_ENABLED,
+      priceGuideUrl: value.CARDMARKET_PRICE_GUIDE_URL,
     },
     sync: {
       mode: value.SYNC_MODE,

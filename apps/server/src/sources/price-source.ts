@@ -54,6 +54,8 @@ export interface SourceCard {
   cardText?: string | null;
   /** ID der Karte im TCGdex-Katalog ("base1-4"), falls die Quelle sie nennt. Ordnet Preise Katalogkarten zu. */
   externalId?: string | null;
+  /** Produktnummer bei Cardmarket (`idProduct`), falls die Quelle sie nennt. Ordnet Euro-Preise zu. */
+  cardmarketId?: number | null;
   /** Tagespreise der Vergangenheit (Near Mint), falls angefragt. */
   history?: { day: string; marketPriceUsd: number }[];
 }

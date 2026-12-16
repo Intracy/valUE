@@ -73,8 +73,24 @@ Der Anbieter sitzt hinter der Schnittstelle `PriceSource` (`apps/server/src/sour
 
 - Die Feldnamen der Antworten von `/sets` und `/cards` sind in der API-Referenz nicht vollständig dokumentiert. Die Zuordnung probiert mehrere Namen und ist gegen erfundene Antworten getestet, nicht gegen echte. `npm run ppt:probe -w @value/server` zeigt die echten Felder.
 - Der Export-Weg ist gegen die dokumentierten Spalten getestet, nicht gegen eine echte Datei (braucht den Business-Tarif).
-- Euro-Preise von Cardmarket, Graded-Verkäufe und Population sind im Datenmodell vorbereitet (`market_price_eur`), aber noch nicht angebunden.
+- Graded-Verkäufe und Population sind angebunden, aber mit dem Free-Tarif nicht prüfbar.
 - Kartenbilder werden von den Adressen der Quelle geladen. Für den Betrieb gehören sie hinter ein eigenes CDN, und die Nutzungsrechte sind zu klären.
+
+## Euro-Preise von Cardmarket
+
+Cardmarket veröffentlicht für Pokémon jeden Tag einen Preisführer als JSON-Datei, frei und ohne Schlüssel ([Übersicht](https://www.cardmarket.com/de/Pokemon/Data/Price-Guide), Datei `price_guide_6.json`). Er enthält für jedes Produkt die Cardmarket-Produktnummer (`idProduct`) und Euro-Preise: Trend, Durchschnitte über 1, 7 und 30 Tage, Tiefstpreis, jeweils für die normale und die Foil-Fassung.
+
+- **Zuordnung:** TCGdex nennt je Karte die Cardmarket-Produktnummer (`pricing.cardmarket.idProduct`). Der Katalogabgleich speichert sie in `cards.cardmarket_id`; deutsche Karten erben sie von der englischen Fassung. Migration `006_cardmarket.sql` lässt alle Sets einmal neu laden, damit auch vorhandene Karten die Nummer bekommen.
+- **Abgleich:** `runCardmarketSync` (`apps/server/src/sync/cardmarket.ts`) lädt die Datei einmal (rund 80.000 Produkte), schreibt `cards.market_price_eur`, `card_printings.market_price_eur` und den Tagesstand in `price_history`. Läuft im Dienst `catalog` nach dem Katalog, einzeln mit `npm run cardmarket -w @value/server`. Abschalten mit `CARDMARKET_ENABLED=false`.
+- **Welcher Preis:** der Trendpreis, den Cardmarket selbst als Marktwert zeigt; fehlt er, der Durchschnitt über 7, dann 30 Tage. Foil heißt bei Pokémon auf Cardmarket Reverse Holo. Holo-Rares sind dort die normale Fassung.
+- **Anzeige:** Die App zeigt Euro, sobald eine Karte einen Euro-Preis hat, sonst Dollar (`toPrice` in `routes/catalog.ts`).
+
+**Annahmen und Grenzen der ersten Version:**
+
+- Aufbau der Datei (`priceGuides`, `createdAt`) ist aus Beschreibungen Dritter übernommen; aus der Entwicklungsumgebung war der Download gesperrt. Die Preisfelder stimmen mit dem überein, was TCGdex aus derselben Quelle weitergibt.
+- Der Preisführer unterscheidet weder Sprache noch Zustand noch erste Auflage. Deutsche und englische Karte bekommen denselben Preis; „1st Edition“-Varianten bekommen keinen Euro-Preis.
+- Japanische Karten haben nur dann einen Euro-Preis, wenn TCGdex für sie eine Cardmarket-Nummer kennt.
+- Im Portfolio zählt eine Karte ohne Euro-Preis mit 0, sobald andere Karten Euro-Preise haben. Umrechnung mit dem EZB-Kurs fehlt noch.
 
 ## Lasttest
 

@@ -35,7 +35,7 @@ services:
       SCAN_OCR_WORKERS: "1"
 
   # Katalog von TCGdex (Englisch, Deutsch, Japanisch, rund 57.000 Karten),
-  # Fingerabdrücke für den Scanner und Preise von Pokemon Price Tracker. Läuft
+  # Fingerabdrücke für den Scanner, Euro-Preise von Cardmarket und Preise von Pokemon Price Tracker. Läuft
   # beim Start und danach alle 24 Stunden. Der erste Lauf dauert ein bis zwei Stunden.
   catalog:
     build:

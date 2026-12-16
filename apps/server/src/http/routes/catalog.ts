@@ -143,8 +143,8 @@ export function registerCatalogRoutes(app: FastifyInstance, db: Db, version: Cat
            where c.id = $1`,
           [cardId],
         ),
-        db.query<{ printing: string; market_price_usd: number | null }>(
-          `select printing, market_price_usd from card_printings where card_id = $1 order by printing`,
+        db.query<{ printing: string; market_price_usd: number | null; market_price_eur: number | null }>(
+          `select printing, market_price_usd, market_price_eur from card_printings where card_id = $1 order by printing`,
           [cardId],
         ),
         // Die Tagesgrenze steht in der Bedingung, damit nur die betroffenen Monats-Teile gelesen werden.
@@ -174,7 +174,7 @@ export function registerCatalogRoutes(app: FastifyInstance, db: Db, version: Cat
         },
         printings: printings.rows.map((printing) => ({
           printing: printing.printing,
-          price: toPrice(printing.market_price_usd, null),
+          price: toPrice(printing.market_price_usd, printing.market_price_eur),
         })),
         history: {
           currency,

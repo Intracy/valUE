@@ -2,14 +2,17 @@ import { loadConfig } from '../config.js';
 import { migrate } from '../db/migrate.js';
 import { createPool } from '../db/pool.js';
 import { computeMissingFingerprints } from '../scan/fingerprint-job.js';
+import { fetchPriceGuide } from '../sources/cardmarket.js';
 import { PokemonPriceTrackerSource } from '../sources/pokemon-price-tracker.js';
 import { CATALOG_LANGUAGES, createTcgdexClient, type CatalogLanguage } from '../sources/tcgdex.js';
+import { runCardmarketSync } from './cardmarket.js';
 import { removeDemoCatalog, runCatalogSync } from './catalog.js';
 import { runApiSync } from './sync.js';
 
 /**
- * Katalog von TCGdex, danach Fingerabdrücke für den Scanner, danach Preise von
- * Pokemon Price Tracker (falls ein Schlüssel gesetzt ist): `npm run catalog`.
+ * Katalog von TCGdex, danach Fingerabdrücke für den Scanner, danach Euro-Preise
+ * von Cardmarket und Dollar-Preise von Pokemon Price Tracker (falls ein Schlüssel
+ * gesetzt ist): `npm run catalog`.
  * Der erste Lauf lädt rund 57.000 Karten und dauert eine bis zwei Stunden,
  * spätere Läufe nur noch neue oder geänderte Sets.
  */
@@ -38,6 +41,12 @@ try {
 
   const fingerprints = await computeMissingFingerprints(db, { log, concurrency: config.catalog.concurrency });
   log(`Scanner: ${fingerprints.computed} Fingerabdrücke neu, ${fingerprints.failed} Bilder nicht verwertbar.`);
+
+  if (config.cardmarket.enabled) {
+    const euro = await runCardmarketSync(db, () => fetchPriceGuide({ url: config.cardmarket.priceGuideUrl }), { log });
+    log(`Cardmarket ${euro.status}: ${euro.cardsSynced} Karten mit Euro-Preis.`);
+    for (const note of euro.notes) log(`Hinweis: ${note}`);
+  }
 
   if (config.ppt.apiKey) {
     const prices = await runApiSync(

@@ -8,7 +8,7 @@ iPhone in Safari, per HTTPS, damit auch der Kamera-Scan funktioniert.
 | --- | --- |
 | `value-db-1` | PostgreSQL 16, Daten im Docker-Volume `value_value-db` |
 | `value-api-1` | API-Server; beim Start Migration |
-| `value-catalog-1` | Katalog von TCGdex (en, de, ja), Fingerabdrücke für den Scanner, Preise von PPT. Beim Start und alle 24 Stunden |
+| `value-catalog-1` | Katalog von TCGdex (en, de, ja), Fingerabdrücke für den Scanner, Euro-Preise von Cardmarket, Dollar-Preise von PPT. Beim Start und alle 24 Stunden |
 | `value-web-1` | Web-App (Expo, vorgerendert) in nginx; leitet `/v1` an die API weiter. Port 8095 |
 
 ## Einrichten und aktualisieren
@@ -53,7 +53,12 @@ Fortschritt: `docker logs -f value-catalog-1` (oder Container Manager →
 
 Beim ersten Lauf entfernt er die Demo-Sets, und mit ihnen Demo-Karten aus Sammlungen.
 
-**Preise** kommen von Pokemon Price Tracker, zugeordnet über die TCGdex-ID auf die
+**Euro-Preise** kommen aus dem täglichen Preisführer von Cardmarket, für alle
+Karten mit Cardmarket-Nummer, ohne Schlüssel. Nach dem Update auf diese Version
+lädt der erste Lauf alle Sets einmal neu (ein bis zwei Stunden), damit vorhandene
+Karten ihre Cardmarket-Nummer bekommen.
+
+**Dollar-Preise** kommen von Pokemon Price Tracker, zugeordnet über die TCGdex-ID auf die
 englische und die deutsche Fassung einer Karte (US-Marktpreis von TCGPlayer).
 Japanische Karten haben vorerst keinen Preis. Den Schlüssel nicht ins Repository
 schreiben, sondern auf der NAS in `/volume1/docker/valUE.env`:

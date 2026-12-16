@@ -1,5 +1,5 @@
 {
-  "_hinweis": "Echte Antworten von api.tcgdex.net/v2 (17.11.2026), gekürzt auf die Felder, die der Katalogabgleich liest.",
+  "_hinweis": "Echte Antworten von api.tcgdex.net/v2 (17.11.2026), gekürzt auf die Felder, die der Katalogabgleich liest. pricing.cardmarket von en/swsh3-136 am 16.12.2026 nachgetragen.",
   "sets": {
     "en": [
       {
@@ -361,7 +361,26 @@
       },
       "types": [
         "Colorless"
-      ]
+      ],
+      "pricing": {
+        "cardmarket": {
+          "updated": "2026-12-15T12:23:52.549Z",
+          "unit": "EUR",
+          "idProduct": 483559,
+          "avg": 0.1,
+          "low": 0.02,
+          "trend": 0.1,
+          "avg1": 0.1,
+          "avg7": 0.1,
+          "avg30": 0.09,
+          "avg-holo": 0.35,
+          "low-holo": 0.08,
+          "trend-holo": 0.34,
+          "avg1-holo": 0.33,
+          "avg7-holo": 0.3,
+          "avg30-holo": 0.28
+        }
+      }
     },
     "de/swsh3-136": {
       "category": "Pokémon",
