@@ -14,12 +14,12 @@
 #
 # Einstellbar über Umgebungsvariablen:
 #   VALUE_DIR     Ordner für den Code (Standard: ~/valUE)
-#   VALUE_BRANCH  Branch (Standard: design-moodboard, sonst main)
+#   VALUE_BRANCH  Branch (Standard: main)
 
 set -euo pipefail
 
 REPO_URL="https://github.com/Intracy/valUE.git"
-BRANCH="${VALUE_BRANCH:-design-moodboard}"
+BRANCH="${VALUE_BRANCH:-main}"
 API_PORT=8787
 
 bold=$'\033[1m'; green=$'\033[32m'; yellow=$'\033[33m'; red=$'\033[31m'; reset=$'\033[0m'

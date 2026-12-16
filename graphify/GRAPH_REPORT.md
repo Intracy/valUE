@@ -1,4 +1,4 @@
-# Graph Report - value  (2026-11-18)
+# Graph Report - value  (2026-12-16)
 
 ## Corpus Check
 - cluster-only mode — file stats not available
@@ -104,10 +104,10 @@
   docs/ARCHITEKTUR.md → apps/server/src/sources/price-source.ts
 - `Dollar ↔ Euro per Tipp (EZB-Kurs)` --implements--> `Price()`  [EXTRACTED]
   docs/DESIGN.md → apps/mobile/src/components/currency.tsx
-- `PPT-Preise über TCGdex-ID zugeordnet` --implements--> `applyPrices()`  [EXTRACTED]
-  docs/SCANNER.md → apps/server/src/sync/store.ts
 - `Grading-Preise, Population & Elemente aus der Quelle` --implements--> `normalizeElement()`  [EXTRACTED]
   docs/ARCHITEKTUR.md → apps/server/src/domain/elements.ts
+- `PPT-Preise über TCGdex-ID zugeordnet` --implements--> `applyPrices()`  [EXTRACTED]
+  docs/SCANNER.md → apps/server/src/sync/store.ts
 - `Ergebnisse: eindeutig / unsicher / nichts` --implements--> `ScanOutcome`  [INFERRED]
   docs/SCANNER.md → apps/server/src/scan/identify.ts
 
@@ -318,7 +318,7 @@ Cohesion: 0.23
 Nodes (13): AppTabs(), Bar(), Narrow, ScanButton(), styles, TabButton(), useNarrow(), WebSymbol (+5 more)
 
 ## Knowledge Gaps
-- **13 isolated node(s):** `expo/tsconfig.base`, `./tsconfig.json`, `PATH`, `Rate-Limit-Zähler in Redis (offen)`, `Erkennung auf dem Gerät (Apple Vision / ML Kit)` (+8 more)
+- **13 isolated node(s):** `expo/tsconfig.base`, `./tsconfig.json`, `PATH`, `Rate-Limit-Zähler in Redis (offen)`, `Achievements & Profil-Schmuck (geplant)` (+8 more)
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 350 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **24 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
@@ -326,16 +326,16 @@ Nodes (13): AppTabs(), Bar(), Narrow, ScanButton(), styles, TabButton(), useNarr
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `scripts` connect `Server-Skripte` to `Server-Abhängigkeiten`?**
-  _High betweenness centrality (0.043) - this node is a cross-community bridge._
+  _High betweenness centrality (0.035) - this node is a cross-community bridge._
 - **What connects `expo/tsconfig.base`, `./tsconfig.json`, `PATH` to the rest of the system?**
   _13 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `AppText` be split into smaller, more focused modules?**
   _Cohesion score 0.1484848484848485 - nodes in this community are weakly interconnected._
-- **Why does `react-native` connect `currency.tsx` to `AppText`, `Scanner-Oberfläche`, `appearance.tsx`, `Kamera und Zuschnitt`, `Web-Tab-Leiste`, `dependencies`, `mobile/package.json`, `queries.ts`, `[cardId].tsx`, `profil/index.tsx`?**
-  _High betweenness centrality (0.041) - this node is a cross-community bridge._
+- **Why does `Db` connect `app.ts` to `scan.ts`, `real-scan-benchmark.ts`, `portfolio.ts`, `identify.ts`, `Konfiguration und Abgleich-CLI`, `seed-demo.ts`, `catalog-cli.ts`, `routes/catalog.ts`, `Sammlung und Fortschritt`, `TCGdex-Katalog`, `sync.test.ts`, `sync.ts`?**
+  _High betweenness centrality (0.030) - this node is a cross-community bridge._
 - **Should `app.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.10344827586206896 - nodes in this community are weakly interconnected._
-- **Why does `fastify` connect `app.ts` to `scan.ts`, `identify.ts`, `portfolio.ts`, `routes/catalog.ts`, `Server-Abhängigkeiten`, `Sammlung und Fortschritt`?**
-  _High betweenness centrality (0.038) - this node is a cross-community bridge._
+- **Why does `react-native` connect `currency.tsx` to `AppText`, `Scanner-Oberfläche`, `appearance.tsx`, `Kamera und Zuschnitt`, `Web-Tab-Leiste`, `dependencies`, `mobile/package.json`, `queries.ts`, `[cardId].tsx`, `profil/index.tsx`?**
+  _High betweenness centrality (0.027) - this node is a cross-community bridge._
 - **Should `appearance.tsx` be split into smaller, more focused modules?**
   _Cohesion score 0.07954545454545454 - nodes in this community are weakly interconnected._
