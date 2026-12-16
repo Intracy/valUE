@@ -192,11 +192,12 @@ export async function bumpCatalogVersion(db: Queryable, version: string): Promis
 export async function upsertCatalogCards(db: Queryable, cards: SourceCard[]): Promise<void> {
   if (cards.length === 0) return;
   await db.query(
-    `insert into cards (id, set_id, name, number, number_sort, rarity, image_url, element, hp, illustrator, card_text, updated_at)
-     select id, set_id, name, number, number_sort, rarity, image_url, element, hp, illustrator, card_text, now()
+    `insert into cards (id, set_id, name, number, number_sort, rarity, image_url, element, hp, illustrator, card_text,
+                       cardmarket_id, updated_at)
+     select id, set_id, name, number, number_sort, rarity, image_url, element, hp, illustrator, card_text, cardmarket_id, now()
      from unnest($1::text[], $2::text[], $3::text[], $4::text[], $5::int[], $6::text[], $7::text[], $8::text[],
-                 $9::int[], $10::text[], $11::text[])
-       as t (id, set_id, name, number, number_sort, rarity, image_url, element, hp, illustrator, card_text)
+                 $9::int[], $10::text[], $11::text[], $12::int[])
+       as t (id, set_id, name, number, number_sort, rarity, image_url, element, hp, illustrator, card_text, cardmarket_id)
      on conflict (id) do update set
        set_id = excluded.set_id,
        name = excluded.name,
@@ -208,6 +209,7 @@ export async function upsertCatalogCards(db: Queryable, cards: SourceCard[]): Pr
        hp = coalesce(excluded.hp, cards.hp),
        illustrator = coalesce(excluded.illustrator, cards.illustrator),
        card_text = coalesce(excluded.card_text, cards.card_text),
+       cardmarket_id = coalesce(excluded.cardmarket_id, cards.cardmarket_id),
        updated_at = now()`,
     [
       cards.map((card) => card.id),
@@ -221,6 +223,7 @@ export async function upsertCatalogCards(db: Queryable, cards: SourceCard[]): Pr
       cards.map((card) => card.hp ?? null),
       cards.map((card) => card.illustrator ?? null),
       cards.map((card) => card.cardText ?? null),
+      cards.map((card) => card.cardmarketId ?? null),
     ],
   );
   const printings = cards.flatMap((card) => card.printings.map((printing) => ({ cardId: card.id, printing: printing.printing })));

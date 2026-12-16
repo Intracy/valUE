@@ -2,8 +2,10 @@ import { readFileSync } from 'node:fs';
 
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 
+import { fetchPriceGuide, parsePriceGuide } from '../src/sources/cardmarket.js';
 import type { PriceSource, SourceCard } from '../src/sources/price-source.js';
 import { createTcgdexClient, fingerprintImageUrl, mapVariants } from '../src/sources/tcgdex.js';
+import { runCardmarketSync } from '../src/sync/cardmarket.js';
 import { removeDemoCatalog, runCatalogSync } from '../src/sync/catalog.js';
 import { runApiSync } from '../src/sync/sync.js';
 import { resetData, testDb } from './helpers.js';
@@ -186,5 +188,86 @@ describe('Preise von Pokemon Price Tracker auf TCGdex-Karten', () => {
       `select market_price_usd from card_printings where card_id = 'en-base1-4' and printing = 'Holofoil'`,
     );
     expect(holoAfter.rows[0].market_price_usd).toBe(1001.05);
+  });
+});
+
+describe('Euro-Preise von Cardmarket', () => {
+  // Aufbau wie im Cardmarket-Preisführer (Annahme, siehe sources/cardmarket.ts). 483559 ist die
+  // echte Produktnummer von Furret (swsh3-136) laut TCGdex, die Preise sind erfunden.
+  const guide = (entries: Record<string, unknown>[]) => ({ version: 1, createdAt: '2026-12-16T02:10:00+01:00', priceGuides: entries });
+  const furret = { idProduct: 483559, idCategory: 51, avg: 0.12, low: 0.02, trend: 0.1, avg1: 0.1, avg7: 0.1, avg30: 0.09,
+    'avg-holo': 0.35, 'low-holo': 0.08, 'trend-holo': 0.34, 'avg1-holo': 0.33, 'avg7-holo': 0.3, 'avg30-holo': 0.28 };
+  const charizard = { idProduct: 273699, idCategory: 51, avg: 420, low: 180, trend: 399.5, 'trend-holo': null };
+
+  it('übernimmt die Cardmarket-Nummer aus TCGdex, auch für die deutsche Fassung', async () => {
+    await runCatalogSync(db, fakeTcgdex().client);
+    const rows = await db.query(`select id, cardmarket_id from cards where cardmarket_id is not null order by id`);
+    expect(rows.rows).toEqual([
+      { id: 'de-swsh3-136', cardmarket_id: 483559 },
+      { id: 'en-swsh3-136', cardmarket_id: 483559 },
+    ]);
+  });
+
+  it('schreibt Euro-Preise je Karte und Variante und hält den Tagesstand fest', async () => {
+    await runCatalogSync(db, fakeTcgdex().client);
+    await db.query(`update cards set cardmarket_id = 273699 where id in ('en-base1-4', 'de-base1-4')`);
+    const result = await runCardmarketSync(db, async () => parsePriceGuide(guide([furret, charizard, { idProduct: 1, trend: 5 }])), {
+      now: () => new Date('2026-12-16T05:00:00Z'),
+    });
+    expect(result).toMatchObject({ status: 'ok', cardsSynced: 4 });
+
+    const cards = await db.query(`select id, market_price_eur, price_eur_updated_at from cards where market_price_eur is not null order by id`);
+    expect(cards.rows.map((row) => [row.id, row.market_price_eur])).toEqual([
+      ['de-base1-4', 399.5], ['de-swsh3-136', 0.1], ['en-base1-4', 399.5], ['en-swsh3-136', 0.1],
+    ]);
+    expect(cards.rows[0].price_eur_updated_at.toISOString()).toBe('2026-12-16T01:10:00.000Z');
+
+    const printings = await db.query(
+      `select card_id, printing, market_price_eur from card_printings where card_id in ('en-swsh3-136', 'en-base1-4') order by card_id, printing`,
+    );
+    expect(printings.rows).toEqual([
+      // Erste Auflagen mischt der Preisführer mit der unlimitierten Auflage: kein Euro-Preis.
+      { card_id: 'en-base1-4', printing: '1st Edition Holofoil', market_price_eur: null },
+      { card_id: 'en-base1-4', printing: 'Holofoil', market_price_eur: 399.5 },
+      { card_id: 'en-swsh3-136', printing: 'Normal', market_price_eur: 0.1 },
+      { card_id: 'en-swsh3-136', printing: 'Reverse Holofoil', market_price_eur: 0.34 },
+    ]);
+
+    const history = await db.query(`select card_id, day::text, market_price_eur from price_history order by card_id`);
+    expect(history.rows).toContainEqual({ card_id: 'en-swsh3-136', day: '2026-12-16', market_price_eur: 0.1 });
+    expect((await db.query(`select value from meta where key = 'catalog_version'`)).rows[0].value).toBe(`cardmarket-${result.runId}`);
+  });
+
+  it('behält den letzten Euro-Preis, wenn ein Produkt im Preisführer fehlt', async () => {
+    await runCatalogSync(db, fakeTcgdex().client);
+    await runCardmarketSync(db, async () => parsePriceGuide(guide([furret])));
+    const result = await runCardmarketSync(db, async () => parsePriceGuide(guide([charizard])));
+    expect(result.cardsSynced).toBe(0);
+    expect(result.notes).toContain('1 Cardmarket-Produkte stehen nicht im Preisführer.');
+    const row = await db.query(`select market_price_eur from cards where id = 'en-swsh3-136'`);
+    expect(row.rows[0].market_price_eur).toBe(0.1);
+  });
+
+  it('liest fehlende Preise (0 oder null) als fehlend und weicht auf Durchschnitte aus', () => {
+    const parsed = parsePriceGuide(
+      guide([
+        { idProduct: 10, trend: 0, avg7: 2.5, 'trend-holo': null, 'avg30-holo': 4 },
+        { idProduct: 11, trend: null, avg: null, 'trend-holo': 1.234 },
+        { trend: 3 },
+      ]),
+    );
+    expect(parsed.skipped).toBe(1);
+    expect(parsed.prices.get(10)).toEqual({ idProduct: 10, normalEur: 2.5, reverseHoloEur: 4 });
+    expect(parsed.prices.get(11)).toEqual({ idProduct: 11, normalEur: null, reverseHoloEur: 1.23 });
+    expect(() => parsePriceGuide({ version: 1 })).toThrow(/priceGuides/);
+  });
+
+  it('meldet einen gescheiterten Download als fehlgeschlagenen Lauf', async () => {
+    const fetchFake = (async () => new Response('forbidden', { status: 403 })) as typeof fetch;
+    const result = await runCardmarketSync(db, () => fetchPriceGuide({ fetchImpl: fetchFake, retries: 0 }));
+    expect(result.status).toBe('failed');
+    expect(result.notes[0]).toMatch(/403/);
+    const run = await db.query(`select mode, status from sync_runs where id = $1`, [result.runId]);
+    expect(run.rows[0]).toEqual({ mode: 'cardmarket', status: 'failed' });
   });
 });

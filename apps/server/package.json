@@ -17,7 +17,8 @@
     "loadtest": "node scripts/load-test.mjs",
     "fingerprints": "tsx --env-file-if-exists=.env src/scan/fingerprints-cli.ts",
     "scan:benchmark": "tsx --env-file-if-exists=.env test/scan-benchmark.ts",
-    "catalog": "tsx --env-file-if-exists=.env src/sync/catalog-cli.ts"
+    "catalog": "tsx --env-file-if-exists=.env src/sync/catalog-cli.ts",
+    "cardmarket": "tsx --env-file-if-exists=.env src/sync/cardmarket-cli.ts"
   },
   "dependencies": {
     "@fastify/compress": "^8.0.0",

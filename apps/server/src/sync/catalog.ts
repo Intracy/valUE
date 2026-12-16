@@ -42,12 +42,19 @@ async function mapLimit<T, R>(items: T[], limit: number, task: (item: T) => Prom
  * Deutsche Karten erben von der englischen Fassung, was TCGdex auf Deutsch oft
  * nicht hat oder anders benennt: das Bild (fehlt bei vielen älteren Sets; das
  * Artwork ist dasselbe), die Rarität (auf Englisch, wie die App sie einordnet)
- * und das Element.
+ * das Element und die Cardmarket-Produktnummer (Cardmarket führt jede Karte als
+ * ein Produkt für alle Sprachen).
  */
 async function inheritFromEnglish(db: Db, cards: SourceCard[]): Promise<void> {
   const englishIds = cards.map((card) => `en-${card.id.slice(3)}`);
-  const rows = await db.query<{ id: string; rarity: string | null; image_url: string | null; element: string | null }>(
-    'select id, rarity, image_url, element from cards where id = any($1::text[])',
+  const rows = await db.query<{
+    id: string;
+    rarity: string | null;
+    image_url: string | null;
+    element: string | null;
+    cardmarket_id: number | null;
+  }>(
+    'select id, rarity, image_url, element, cardmarket_id from cards where id = any($1::text[])',
     [englishIds],
   );
   const english = new Map(rows.rows.map((row) => [row.id.slice(3), row]));
@@ -57,6 +64,7 @@ async function inheritFromEnglish(db: Db, cards: SourceCard[]): Promise<void> {
     card.imageUrl ??= twin.image_url;
     card.rarity = twin.rarity ?? card.rarity;
     card.element ??= twin.element;
+    card.cardmarketId ??= twin.cardmarket_id;
   }
 }
 

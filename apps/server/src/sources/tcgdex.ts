@@ -5,8 +5,10 @@ import { SourceError, type SourceCard, type SourceSet } from './price-source.js'
  * Katalog von TCGdex (https://tcgdex.dev): alle Sets und Karten mit Bildern,
  * kostenlos und ohne Schlüssel, auf Englisch, Deutsch und Japanisch.
  *
- * TCGdex liefert den Katalog, nicht die Preise. Die kommen weiter von Pokemon
- * Price Tracker und werden über die TCGdex-ID zugeordnet (siehe sync/prices.ts).
+ * TCGdex liefert den Katalog, nicht die Preise. Dollar-Preise kommen von Pokemon
+ * Price Tracker und werden über die TCGdex-ID zugeordnet (siehe store.ts,
+ * `applyPrices`). Euro-Preise kommen aus dem Preisführer von Cardmarket; von
+ * TCGdex stammt dafür nur die Cardmarket-Produktnummer je Karte.
  *
  * IDs: Dieselbe Karte hat auf Englisch und Deutsch dieselbe TCGdex-ID ("base1-4").
  * Im Katalog ist jede Sprache eine eigene Karte, deshalb mit Sprachpräfix:
@@ -51,6 +53,9 @@ export interface TcgdexCard extends TcgdexCardBrief {
   abilities?: { name?: string }[];
   set: { id: string; name?: string; cardCount?: { total?: number; official?: number } };
   variants?: { normal?: boolean; holo?: boolean; reverse?: boolean; firstEdition?: boolean; wPromo?: boolean };
+  /** Marktdaten. Gelesen wird nur die Cardmarket-Produktnummer; die Preise kommen aus dem Preisführer. */
+  pricing?: { cardmarket?: { idProduct?: number | null } | null } | null;
+  variants_detailed?: { thirdParty?: { cardmarket?: number | null } | null }[];
 }
 
 export interface TcgdexClient {
@@ -133,6 +138,13 @@ export function mapVariants(variants: TcgdexCard['variants']): string[] {
   return out;
 }
 
+/** Cardmarket-Produktnummer: aus `pricing.cardmarket`, sonst aus den Varianten. */
+export function cardmarketProductId(card: Pick<TcgdexCard, 'pricing' | 'variants_detailed'>): number | null {
+  const candidates = [card.pricing?.cardmarket?.idProduct, ...(card.variants_detailed ?? []).map((v) => v.thirdParty?.cardmarket)];
+  const id = candidates.find((value) => typeof value === 'number' && Number.isInteger(value) && value > 0);
+  return id ?? null;
+}
+
 /**
  * Karte ohne Preise. `printedNumber` ist die Nummer wie auf der Karte: "4/102",
  * "136/189", "001/078"; bei Promos ohne Gesamtzahl nur die lokale Nummer.
@@ -154,6 +166,7 @@ export function mapTcgdexCard(language: CatalogLanguage, card: TcgdexCard, setOf
     hp: Number.isFinite(Number(card.hp)) && Number(card.hp) > 0 ? Number(card.hp) : null,
     illustrator: card.illustrator?.trim() || null,
     cardText: cardText(card),
+    cardmarketId: cardmarketProductId(card),
   };
 }
 

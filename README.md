@@ -42,7 +42,7 @@ Dieses Repository enthält das Grundgerüst und einen lauffähigen Prototyp: App
 | 🔥 | **Elemente** als Abzeichen und Filter, immer mit Symbol und Name | ✅ Prototyp |
 | 🌗 | **Dark und Light Theme** nach dem Design-Moodboard, wählbar (Dunkel, Hell, System), iPhone, iPad, Android, Browser | ✅ Prototyp |
 | 🎯 | Scanner mit gelerntem Bildmodell, gemessen an echten Fotos | 🔜 nächste Phase |
-| 🇪🇺 | Euro-Preise von Cardmarket | 🔜 geplant |
+| 🇪🇺 | Euro-Preise von Cardmarket (täglicher Preisführer, Trendpreis) | ✅ erste Version |
 | 🔐 | Anmeldung mit E-Mail, Apple und Google, Abo und Einmalkauf | 🔜 geplant |
 
 ## Screenshots
@@ -115,6 +115,7 @@ flowchart LR
     API --> DB[("PostgreSQL")]
     SYNC["Abgleich<br/>per Cron"] --> DB
     PPT["Pokemon Price Tracker"] -->|"täglich"| SYNC
+    CM["Cardmarket-Preisführer"] -->|"täglich"| SYNC
 ```
 
 - **Die App spricht nur mit dem eigenen Server.** Der API-Schlüssel des Datenanbieters bleibt auf dem Server.
@@ -183,7 +184,7 @@ Der kostenlose Tarif hat 100 Credits am Tag, ein Set kostet einen Credit je Kart
 
 ```bash
 npm run typecheck      # Server, App und Vertrag
-npm test               # 71 Servertests gegen PostgreSQL, darunter Scanner mit simulierten Fotos
+npm test               # 76 Servertests gegen PostgreSQL, darunter Scanner mit simulierten Fotos
 ```
 
 Lasttest mit **50.000 Karten, 10.000 Nutzern und 3 Mio. Sammlungseinträgen** auf einer Maschine mit 2 Kernen, ohne Fehler:
@@ -215,7 +216,7 @@ apps/
     src/theme/       Dark und Light Theme aus dem Moodboard, Schrift, Abstände, Darstellung
   server/            API-Server und Abgleich
     migrations/      Datenbankschema
-    src/sources/     Anbindung an Pokemon Price Tracker
+    src/sources/     Anbindung an TCGdex, Pokemon Price Tracker und Cardmarket
     src/sync/        Abgleich (Einzelabrufe oder Tages-Export)
     src/scan/        Scanner: Fingerabdruck, Texterkennung, Bewertung
     src/http/        Endpunkte /v1
@@ -236,7 +237,8 @@ graphify/            Wissensgraph des Repositorys zur Orientierung (siehe graphi
 - [ ] Erster vollständiger Abgleich; gegradete Preise und Population mit Business-Tarif prüfen
 - [ ] Scanner an echten Fotos messen, gelerntes Bildmodell
 - [ ] Anmeldung, Abo und Einmalkauf
-- [ ] Euro-Preise von Cardmarket; Graded-Preise und Population mit echtem Tarif prüfen
+- [x] Euro-Preise von Cardmarket (erste Version; Aufbau der Preisführer-Datei am echten Download prüfen)
+- [ ] Graded-Preise und Population mit echtem Tarif prüfen
 - [x] Portfolio-Verlauf als tägliche Momentaufnahme je Nutzer, damit er bei großen Sammlungen schnell bleibt
 
 ## Rechtliches
