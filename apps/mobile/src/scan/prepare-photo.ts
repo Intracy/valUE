@@ -2,8 +2,12 @@ import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 
 import type { Rect } from './geometry';
 
-/** Breite, auf die das Foto vor dem Hochladen verkleinert wird. Reicht für Erkennung und Texterkennung. */
-const UPLOAD_WIDTH = 630;
+/**
+ * Breite, auf die das Foto vor dem Hochladen verkleinert wird. Bei 630 Pixeln ist
+ * die Nummer alter Karten nur rund 8 Pixel hoch und für die Texterkennung zu klein;
+ * 1.260 Pixel verdoppeln das. Der Server schneidet in dieser Auflösung aus.
+ */
+const UPLOAD_WIDTH = 1260;
 
 /** Schneidet die Karte aus, verkleinert sie und liefert sie als Base64-JPEG. */
 export async function preparePhoto(uri: string, crop: Rect): Promise<string> {

@@ -5,7 +5,7 @@ Der Scanner erkennt eine Karte auf einem Kamerafoto, schlägt sie vor und übern
 ## Ablauf in der App
 
 1. **Scannen** in der Mitte der Tab-Leiste öffnet die Kamera. Ein Rahmen im Kartenformat zeigt, wohin die Karte gehört.
-2. Der Auslöser macht ein Foto. Die App schneidet den Rahmen aus, verkleinert auf 630 Pixel Breite und schickt das JPEG an den Server.
+2. Der Auslöser macht ein Foto. Die App schneidet den Rahmen aus, verkleinert auf 1.260 Pixel Breite und schickt das JPEG an den Server. Die Leseausschnitte entstehen in dieser Auflösung; bei 630 Pixeln wäre die Nummer alter Karten nur rund 8 Pixel hoch.
 3. Der Server antwortet mit einem von drei Ergebnissen:
 
 | Ergebnis | Wann | Was die App zeigt |
@@ -137,7 +137,17 @@ Je 100 deutsche und englische Karten aus allen Epochen, von Grundset bis Karmesi
 
 Links vor, rechts nach dem Durchgang mit verstreutem Text. Insgesamt 91 % auf Platz 1, 78 % eindeutig, im Mittel 2,2 Sekunden. Einmal hielt der Scanner eine Füllkarte für eindeutig: Ihre nachgebildeten Merkmale passten zufällig; mit echten Karten trat das nicht auf.
 
-Bei den Karten bis 2003 liegt die Grenze nicht mehr an der Texterkennung, sondern an der Auflösung: Die App schickt 630 Pixel Breite, die Nummer ist dann rund 8 Pixel hoch. Auf sauberen Scans liest der verstreute Text sie meist, auf simulierten Handyfotos nur in rund einem Viertel der Fälle.
+**Höhere Auflösung:** Danach schickt die App 1.260 statt 630 Pixel Breite, und der Server schneidet in dieser Auflösung aus. Dieselbe Messung mit simulierten Fotos in 1.260 Pixeln (630 → 1.260):
+
+| | Platz 1 | eindeutig | Nummer gelesen |
+| --- | ---: | ---: | ---: |
+| Deutsch, Grundset bis e-Card | 87 % → 89 % | 68 % → 73 % | 41 % → 46 % |
+| Deutsch, EX bis HeartGold & SoulSilver | 94 % → 97 % | 83 % → 75 % | 36 % → 41 % |
+| Englisch, Grundset bis e-Card | 87 % → 87 % | 68 % → 73 % | 56 % → 70 % |
+| Englisch, EX bis HeartGold & SoulSilver | 91 % → 97 % | 72 % → 83 % | 61 % → 75 % |
+| Alle | 91 % → 94 % | 78 % → 80 % | 63 % → 70 % |
+
+Kein eindeutiger Fehltreffer, im Mittel 2,8 statt 2,2 Sekunden je Scan. Die Messung unterschätzt den Gewinn: Die Vorlagen sind meist nur 600 bis 730 Pixel breit, manche deutschen Vintage-Scans unter 400, das Foto in 1.260 Pixeln enthält also kaum mehr Einzelheiten als die Vorlage. Ein echtes Handyfoto liefert sie. Einzelne Gruppen schwanken mit 22 bis 86 Fotos um einige Prozentpunkte.
 
 ### Echtes Foto: Venusaur aus Base Set 2
 
@@ -156,7 +166,7 @@ Das Foto liegt nicht im Repository.
 Diese Zahlen sind **keine Aussage über echte Fotos echter Karten.** Sie gelten für 54 erfundene Demo-Karten mit klarer Schrift und simulierten Störungen. Nicht abgedeckt:
 
 - **Katalogumfang:** Die Messung mit echten Bildern umfasst drei Karten; die übrigen 57.000 sind Füllkarten mit nachgebildeten Fingerabdrücken. Wie gut der einfache Fingerabdruck zwischen echten, ähnlich aufgebauten Karten trennt, zeigt erst ein Test mit dem vollen Katalog auf der NAS.
-- **Alte Karten:** Die Nummer der Sets bis etwa 2003 ist bei 630 Pixel Breite zu klein für die Texterkennung. Bei Karten mit häufigem Namen (Glurak) bleibt die Auswahlliste. Abhilfe wäre ein zusätzlicher, höher aufgelöster Ausschnitt des unteren Rands aus der App.
+- **Alte Karten:** Die Nummer der Sets bis etwa 2003 bleibt auch bei 1.260 Pixel Breite oft unleserlich. Bei Karten mit häufigem Namen (Glurak) bleibt dann die Auswahlliste. Wie viel echte Handyfotos in dieser Auflösung bringen, zeigt erst ein Test auf dem Gerät.
 - **Echte Fotos:** Hüllen und Toploader, Holo-Glanz, starke Perspektive, Hand im Bild. Auf keinem Gerät getestet.
 - **Varianten:** Normal, Holo und Reverse Holo sehen sich zu ähnlich für diesen Fingerabdruck. Deshalb wählt der Nutzer die Variante bei der Nachfrage selbst.
 - **Sprachen:** Deutsch läuft über die englischen Sprachdaten; Umlaute werden dabei manchmal falsch gelesen, die unscharfe Suche gleicht das meist aus. Japanisch braucht einen zweiten Durchgang und kostet dann rund eine Sekunde mehr.

@@ -1,6 +1,6 @@
 /**
  * Messung mit echten Kartenbildern in einem Katalog in voller Größe:
- *   DATABASE_URL=…/value_bench npx tsx test/real-scan-benchmark.ts <Ordner> [Füllkarten] [Fotos je Karte] [Schwierigkeit]
+ *   DATABASE_URL=…/value_bench npx tsx test/real-scan-benchmark.ts <Ordner> [Füllkarten] [Fotos je Karte] [Schwierigkeit] [Fotobreite]
  *
  * Der Ordner enthält `catalog.json` und die Bilder:
  *   { "cards":  [{ "id": "en-base4-18", "setId": "en-base4", "setName": "Base Set 2", "language": "english",
@@ -46,11 +46,12 @@ interface BenchCard {
   image: string | null;
 }
 
-const [dir, fillerArg, variantsArg, difficultyArg] = process.argv.slice(2);
+const [dir, fillerArg, variantsArg, difficultyArg, widthArg] = process.argv.slice(2);
 if (!dir) throw new Error('Ordner fehlt.');
 const fillers = Number(fillerArg ?? 57_000);
 const variants = Number(variantsArg ?? 4);
 const difficulty = Number(difficultyArg ?? 0.5);
+const width = Number(widthArg ?? 1260);
 const url = process.env.DATABASE_URL!;
 if (!/bench/.test(new URL(url).pathname)) throw new Error('Datenbankname muss "bench" enthalten.');
 
@@ -147,10 +148,10 @@ try {
   await index.ensureFresh();
 
   const stats = { total: 0, top1: 0, listed: 0, match: 0, unsure: 0, none: 0, wrongMatch: 0, ms: 0 };
-  console.log(`Katalog: ${size} Karten, davon ${cards.length} echte. Fotos: ${photos.length} Karten × ${variants}, Schwierigkeit ${difficulty}`);
+  console.log(`Katalog: ${size} Karten, davon ${cards.length} echte. Fotos: ${photos.length} Karten × ${variants}, Schwierigkeit ${difficulty}, Fotobreite ${width}`);
   for (const photo of photos) {
     for (let v = 0; v < variants; v += 1) {
-      const image = await syntheticPhoto(dataUrl(photo.file), { seed: 1000 + stats.total, difficulty });
+      const image = await syntheticPhoto(dataUrl(photo.file), { seed: 1000 + stats.total, difficulty, width });
       const result = await identifyCard(image, { db, index, ocr });
       stats.total += 1;
       stats.ms += result.durationMs;

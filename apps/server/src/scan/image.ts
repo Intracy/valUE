@@ -98,6 +98,11 @@ export async function loadImage(url: string, timeoutMs = 15_000): Promise<Buffer
   return Buffer.from(await response.arrayBuffer());
 }
 
+/** Breite, für die die Koordinaten der Leseausschnitte gelten. */
+const OCR_BASE_WIDTH = 630;
+/** Höchste Auflösung, in der ausgeschnitten wird. So viel schickt die App. */
+export const OCR_MAX_WIDTH = 1260;
+
 /**
  * Ausschnitte für die Texterkennung: Namenszeile oben, Nummernzeile unten.
  * Vergrößert, in Graustufen, kontrastgestreckt und immer als dunkle Schrift auf
@@ -107,11 +112,30 @@ export async function loadImage(url: string, timeoutMs = 15_000): Promise<Buffer
 export async function ocrRegions(
   input: Buffer,
 ): Promise<{ top: Buffer; bottom: Buffer; numberLeft: Buffer; numberRight: Buffer; lower: Buffer }> {
-  // Erst auf Normgröße bringen und als eigenes Bild ablegen, dann ausschneiden.
-  const card = await sharp(input, { failOn: 'none' }).rotate().resize(630, 880, { fit: 'fill' }).png().toBuffer();
+  // Erst auf Normgröße bringen und als eigenes Bild ablegen, dann ausschneiden. Die
+  // Koordinaten gelten für 630 × 880. Schickt die App mehr Auflösung (bis 1.260
+  // Pixel Breite), wird in dieser Auflösung ausgeschnitten: Die Ausschnitte haben
+  // dieselbe Größe, enthalten aber echte Bildpunkte statt hochgerechneter. Das
+  // zählt vor allem für die winzige Nummer alter Karten.
+  const meta = await sharp(input, { failOn: 'none' }).metadata();
+  // Ab EXIF-Ausrichtung 5 ist das Bild um 90 Grad gedreht gespeichert.
+  const inputWidth = ((meta.orientation ?? 1) >= 5 ? meta.height : meta.width) ?? OCR_BASE_WIDTH;
+  const oriented = sharp(input, { failOn: 'none' }).rotate();
+  const factor = Math.min(OCR_MAX_WIDTH, Math.max(OCR_BASE_WIDTH, inputWidth)) / OCR_BASE_WIDTH;
+  const cardWidth = Math.round(OCR_BASE_WIDTH * factor);
+  const cardHeight = Math.round(880 * factor);
+  const card = await oriented.resize(cardWidth, cardHeight, { fit: 'fill' }).png().toBuffer();
   const prepare = async (top: number, height: number, left = 0, width = 630, scale = 2) => {
+    const box = {
+      left: Math.round(left * factor),
+      top: Math.round(top * factor),
+      width: Math.round(width * factor),
+      height: Math.round(height * factor),
+    };
+    box.width = Math.min(box.width, cardWidth - box.left);
+    box.height = Math.min(box.height, cardHeight - box.top);
     const gray = await sharp(card)
-      .extract({ left, top, width, height })
+      .extract(box)
       .resize({ width: width * scale })
       .greyscale()
       .normalise()
